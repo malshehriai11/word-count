@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Counter</title><style>
+*{box-sizing:border-box}body{background:#edf5f0;color:#173d31;margin:0;font:1rem system-ui}main{max-width:900px;margin:auto;padding:8vh 24px}h1{font:clamp(3rem,8vw,6rem) Georgia;margin:0;letter-spacing:-.06em}p{margin-bottom:32px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}.stats div{background:#d9ebe2;padding:clamp(10px,3vw,22px);border-radius:12px;overflow-wrap:anywhere}output{display:block;font-size:2rem;font-weight:bold}.editor{background:white;padding:20px;border-radius:16px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}label{font-weight:bold}button{font:inherit;padding:8px 14px;border:0;border-radius:8px;background:#215643;color:white;cursor:pointer}textarea{width:100%;min-height:260px;resize:vertical;font:inherit;padding:14px;border:1px solid #8aa99a;border-radius:8px}</style>
+<main><h1>Word Counter</h1><p>Type or paste text to see your counts update instantly.</p><section class="stats" aria-label="Text counts"><div><output id="words" aria-label="Words">0</output>Words</div><div><output id="chars" aria-label="Characters">0</output>Characters</div><div><output id="compact" aria-label="Characters without whitespace">0</output>Without whitespace</div></section><section class="editor"><header><label for="editor">Your text</label><button type="button" id="clear">Clear text</button></header><textarea id="editor" dir="auto" placeholder="Start typing here…"></textarea></section></main>
+<script>
+const editor = document.querySelector('#editor');
+const words = document.querySelector('#words');
+const chars = document.querySelector('#chars');
+const compact = document.querySelector('#compact');
+const wordSegments = new Intl.Segmenter(undefined, { granularity: 'word' });
+const graphemes = new Intl.Segmenter();
+function length(text) {
+  return Array.from(graphemes.segment(text)).length;
+}
+function update() {
+  const text = editor.value;
+  let count = 0;
+  for (const segment of wordSegments.segment(text)) {
+    if (segment.isWordLike) count++;
+  }
+  words.value = count.toLocaleString();
+  chars.value = length(text).toLocaleString();
+  compact.value = length(text.replace(/\s/gu, '')).toLocaleString();
+}
+editor.addEventListener('input', update);
+document.querySelector('#clear').addEventListener('click', () => {
+  editor.value = '';
+  update();
+  editor.focus();
+});
+update();
+</script></html>
